@@ -1,0 +1,1172 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Click Exaustivo</title>
+
+<style>
+:root {
+  --orange:#f28c28;
+  --brown:#87532f;
+  --dark:#292521;
+  --floor:#e5dfd8;
+  --shelf:#aaa6a2;
+}
+
+* { box-sizing:border-box; }
+
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+  color:var(--dark);
+  background:#f5f2ee;
+}
+
+button {
+  border:0;
+  border-radius:9px;
+  padding:12px 24px;
+  background:var(--orange);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover { background:#d9771d; }
+button:disabled { opacity:.4; cursor:not-allowed; }
+
+/* ECRÃ INICIAL */
+
+#inicio {
+  position:relative;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:var(--orange);
+  color:white;
+  padding:20px;
+}
+
+#inicio h1 {
+  font-size:clamp(40px,7vw,76px);
+  margin:0 0 15px;
+}
+
+#inicio p { font-size:17px; }
+
+#inicio button {
+  background:white;
+  color:var(--brown);
+  margin-top:25px;
+  min-width:150px;
+}
+
+/* RODAPÉ DO ECRÃ INICIAL */
+
+.footer-inicial {
+  position:absolute;
+  bottom:22px;
+  left:0;
+  width:100%;
+  text-align:center;
+  color:white;
+  font-size:12px;
+  line-height:1.7;
+  padding:0 15px;
+}
+
+/* APLICAÇÃO */
+
+#app {
+  display:none;
+  height:100dvh;
+  flex-direction:column;
+}
+
+header {
+  height:82px;
+  flex-shrink:0;
+  background:var(--orange);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+}
+
+header h2 {
+  margin:0;
+  font-size:29px;
+  font-weight:bold;
+}
+
+header p {
+  margin:5px;
+  font-size:16px;
+}
+
+main {
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 14px;
+  max-width:1150px;
+  width:100%;
+  margin:auto;
+}
+
+.stats {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  width:100%;
+}
+
+.stat {
+  background:white;
+  padding:8px 14px;
+  border-radius:8px;
+  font-size:12px;
+}
+
+#mapa {
+  width:min(100%,1050px);
+  max-height:67dvh;
+  flex:1;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#loja {
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+
+/* MOBILIÁRIO */
+
+.floor {
+  fill:var(--floor);
+  stroke:#252525;
+  stroke-width:9;
+  stroke-linejoin:round;
+}
+
+.shelf {
+  fill:var(--shelf);
+  stroke:#252525;
+  stroke-width:8;
+  stroke-linejoin:round;
+}
+
+.shelf-detail {
+  stroke:#252525;
+  stroke-width:5;
+}
+
+/* PERCURSO */
+
+.route {
+  fill:none;
+  stroke:var(--brown);
+  stroke-width:8;
+  stroke-opacity:.55;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.checkpoint {
+  fill:var(--orange);
+  stroke:white;
+  stroke-width:4;
+}
+
+.checkpoint.done { fill:#8d684b; }
+
+.exit-area {
+  fill:#f5a85e;
+  stroke:#292521;
+  stroke-width:5;
+}
+
+/* CLIENTE */
+
+.customer-character {
+  transform:translate(285px,53px) scale(.62);
+  transform-box:view-box;
+  transform-origin:0 0;
+  pointer-events:none;
+  animation:clienteMovimento 2.2s ease-in-out infinite;
+}
+
+@keyframes clienteMovimento {
+  0%,100% { transform:translate(285px,53px) scale(.62); }
+  50% { transform:translate(285px,49px) scale(.62); }
+}
+
+.customer-arm {
+  transform-box:view-box;
+  transform-origin:793px 110px;
+  animation:acenar .65s ease-in-out infinite alternate;
+}
+
+@keyframes acenar {
+  from { transform:rotate(-12deg); }
+  to { transform:rotate(17deg); }
+}
+
+.customer-bag {
+  animation:sacos 1s ease-in-out infinite alternate;
+  transform-box:fill-box;
+  transform-origin:top center;
+}
+
+@keyframes sacos {
+  from { transform:rotate(-4deg); }
+  to { transform:rotate(5deg); }
+}
+
+.bubble {
+  fill:white;
+  stroke:#292521;
+  stroke-width:3;
+}
+
+.bubble-text {
+  font-size:16px;
+  font-weight:bold;
+  fill:#292521;
+}
+
+/* COLABORADOR */
+
+.employee {
+  pointer-events:none;
+  overflow:visible;
+}
+
+.employee.walking .leg-left {
+  animation:pernaEsquerda .22s ease-in-out infinite alternate;
+  transform-box:fill-box;
+  transform-origin:50% 0%;
+}
+
+.employee.walking .leg-right {
+  animation:pernaDireita .22s ease-in-out infinite alternate;
+  transform-box:fill-box;
+  transform-origin:50% 0%;
+}
+
+.employee.walking .arm-left {
+  animation:bracoEsquerdo .22s ease-in-out infinite alternate;
+  transform-box:fill-box;
+  transform-origin:50% 0%;
+}
+
+.employee.walking .arm-right {
+  animation:bracoDireito .22s ease-in-out infinite alternate;
+  transform-box:fill-box;
+  transform-origin:50% 0%;
+}
+
+.employee.walking .body {
+  animation:corpoCaminhar .22s ease-in-out infinite alternate;
+  transform-box:fill-box;
+  transform-origin:50% 100%;
+}
+
+@keyframes pernaEsquerda {
+  from { transform:rotate(25deg); }
+  to { transform:rotate(-25deg); }
+}
+
+@keyframes pernaDireita {
+  from { transform:rotate(-25deg); }
+  to { transform:rotate(25deg); }
+}
+
+@keyframes bracoEsquerdo {
+  from { transform:rotate(-8deg); }
+  to { transform:rotate(8deg); }
+}
+
+@keyframes bracoDireito {
+  from { transform:rotate(8deg); }
+  to { transform:rotate(-8deg); }
+}
+
+@keyframes corpoCaminhar {
+  from { transform:translateY(0); }
+  to { transform:translateY(-3px); }
+}
+
+/* CAIXA */
+
+.employee-box {
+  fill:#bd823d;
+  stroke:#57391f;
+  stroke-width:2.5;
+}
+
+.employee-box-detail {
+  fill:none;
+  stroke:#79502b;
+  stroke-width:2;
+}
+
+/* CARRINHA */
+
+#carrinha {
+  display:none;
+  pointer-events:none;
+}
+
+#vanAnimacao {
+  transform-box:view-box;
+  transform-origin:0 0;
+}
+
+#vanAnimacao.van-motion {
+  animation:vanSai 2.5s cubic-bezier(.4,0,.8,.5) forwards;
+}
+
+@keyframes vanSai {
+  from { transform:translateX(0); }
+  to { transform:translateX(480px); }
+}
+
+.van-wheel {
+  transform-box:fill-box;
+  transform-origin:center;
+}
+
+.van-motion .van-wheel {
+  animation:roda .3s linear infinite;
+}
+
+@keyframes roda {
+  to { transform:rotate(360deg); }
+}
+
+/* BOTÃO E INSTRUÇÃO */
+
+.controls {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  order:1;
+}
+
+#mensagem {
+  order:2;
+  font-size:13px;
+  font-weight:bold;
+  text-align:center;
+  min-height:17px;
+  margin:3px;
+}
+
+.legend {
+  order:3;
+  display:flex;
+  gap:15px;
+  justify-content:center;
+  flex-wrap:wrap;
+  font-size:11px;
+  padding:5px;
+}
+
+.dot {
+  display:inline-block;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--orange);
+  margin-right:4px;
+}
+
+/* POPUPS */
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0009;
+  z-index:20;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal-content {
+  width:min(420px,100%);
+  max-height:85dvh;
+  overflow-y:auto;
+  background:white;
+  border-radius:17px;
+  padding:28px;
+  text-align:center;
+  box-shadow:0 10px 40px #0003;
+}
+
+.modal-content h2 { color:var(--brown); }
+.modal-content p { line-height:1.5; font-size:15px; }
+
+#contador {
+  color:var(--orange);
+  font-size:30px;
+  font-weight:bold;
+  margin:20px;
+}
+
+/* RESPONSIVO */
+
+@media(max-height:650px) {
+  header { height:60px; }
+  header h2 { font-size:23px; }
+  header p { font-size:13px; }
+  main { padding:4px 10px; }
+  #mapa { max-height:62dvh; }
+  .stat { padding:5px 9px; }
+  button { padding:8px 17px; }
+  .legend { font-size:10px; }
+  .footer-inicial {
+    font-size:10px;
+    bottom:10px;
+  }
+}
+
+@media(max-width:600px) {
+  .stat { font-size:10px; padding:6px; }
+  header h2 { font-size:23px; }
+  header p { font-size:13px; }
+  .footer-inicial { font-size:10px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ECRÃ INICIAL -->
+
+<section id="inicio">
+
+  <h1>O Click Exaustivo</h1>
+
+  <p>Quantos cliques são necessários para completar uma tarefa?</p>
+
+  <p>Prepara-te para acompanhar o percurso de um colaborador.</p>
+
+  <button onclick="iniciar()">Seguinte</button>
+
+  <!-- DADOS ACADÉMICOS NO RODAPÉ INICIAL -->
+
+  <div class="footer-inicial">
+    Faculdade de Arquitetura |
+    Mestrado em Design de Interação |
+    Cadeira: Visualização de Dados<br>
+    Aluna: Patrícia B. Calvário |
+    Nº mec.: 20252061<br>
+    7 de dezembro de 2026
+  </div>
+
+</section>
+
+<!-- ECRÃ DE JOGO -->
+
+<div id="app">
+
+<header>
+  <h2>O Click Exaustivo</h2>
+  <p>Percurso de transferência de produtos</p>
+</header>
+
+<main>
+
+<div class="stats">
+  <span class="stat" id="total">Cliques: 0 / 48</span>
+  <span class="stat" id="etapa">Etapa: 1 / 4</span>
+  <span class="stat" id="estado">Estado: Em movimento</span>
+</div>
+
+<div id="mapa">
+
+<svg id="loja" viewBox="0 0 1000 650"
+     xmlns="http://www.w3.org/2000/svg">
+
+  <!-- CHÃO -->
+
+  <path class="floor"
+    d="M35 55 H750 V145 H900 V590 H35 Z"/>
+
+  <!-- MOBILIÁRIO SUPERIOR -->
+
+  <g class="shelf">
+    <rect x="105" y="115" width="210" height="32" rx="3"/>
+    <rect x="370" y="115" width="100" height="100"/>
+    <rect x="520" y="115" width="185" height="55"/>
+    <rect x="520" y="180" width="185" height="45"/>
+  </g>
+
+  <!-- MOBILIÁRIO CENTRAL -->
+
+  <g class="shelf">
+    <rect x="105" y="260" width="210" height="30"/>
+    <rect x="365" y="255" width="100" height="90"/>
+    <rect x="490" y="255" width="185" height="90"/>
+    <rect x="365" y="390" width="100" height="120"/>
+    <rect x="490" y="390" width="100" height="120"/>
+    <rect x="625" y="390" width="175" height="35"/>
+    <rect x="105" y="365" width="210" height="28"/>
+    <rect x="105" y="470" width="210" height="28"/>
+    <rect x="625" y="460" width="175" height="35"/>
+  </g>
+
+  <g class="shelf-detail">
+    <path d="M365 450 H465 M490 300 H675 M490 450 H590"/>
+  </g>
+
+  <!-- ARMAZÉM -->
+
+  <rect x="815" y="185" width="80" height="300"
+        fill="#c6beb5" stroke="#292521" stroke-width="7"/>
+
+  <g stroke="#777" stroke-width="8">
+    <path d="M825 190 V480 M845 190 V480 M865 190 V480"/>
+  </g>
+
+  <!-- EXIT -->
+
+  <rect x="830" y="510" width="105" height="55" rx="5"
+        class="exit-area"/>
+
+  <text x="882" y="543" font-size="21"
+        text-anchor="middle" font-weight="bold">EXIT</text>
+
+  <!-- BALÃO DA CLIENTE -->
+
+  <path class="bubble"
+    d="M790 30
+       Q790 18 803 18
+       H945
+       Q958 18 958 31
+       V76
+       Q958 89 945 89
+       H817
+       L797 108
+       L802 88
+       Q790 85 790 76 Z"/>
+
+  <text class="bubble-text"
+        x="874" y="56"
+        text-anchor="middle"
+        font-size="14">Preciso de ajuda!</text>
+
+  <!-- CLIENTE ANIMADA -->
+
+  <g class="customer-character">
+
+    <path d="M715 112
+             C690 95 695 65 720 65
+             C720 40 755 37 765 62
+             C795 62 807 91 785 113
+             L780 155 L715 155 Z"
+          fill="#c94d4c" stroke="#74312f" stroke-width="3"/>
+
+    <ellipse cx="750" cy="112" rx="34" ry="39"
+             fill="#f7c4a4" stroke="#74312f" stroke-width="2"/>
+
+    <path d="M718 88 Q685 105 705 140
+             Q718 154 724 135"
+          fill="#c94d4c" stroke="#74312f" stroke-width="3"/>
+
+    <path d="M780 87 Q804 100 790 135
+             Q781 147 778 130"
+          fill="#c94d4c" stroke="#74312f" stroke-width="3"/>
+
+    <path d="M730 68 Q716 50 738 43 Q757 40 752 58
+             Q746 70 737 62"
+          fill="none" stroke="#74312f" stroke-width="4"
+          stroke-linecap="round"/>
+
+    <path d="M733 108 Q740 102 745 108
+             M758 108 Q765 102 771 108"
+          fill="none" stroke="#292521" stroke-width="3"
+          stroke-linecap="round"/>
+
+    <path d="M738 124 Q750 140 766 124
+             Q762 145 749 144 Q740 140 738 124"
+          fill="#a92742" stroke="#292521" stroke-width="2"/>
+
+    <path d="M732 150 Q750 145 769 150
+             L778 195 L724 195 Z"
+          fill="#d86b92" stroke="#74312f" stroke-width="3"/>
+
+    <path d="M737 194 L728 215 M766 194 L780 213"
+          fill="none" stroke="#f1b18d" stroke-width="9"
+          stroke-linecap="round"/>
+
+    <path d="M730 158 L703 180"
+          fill="none" stroke="#f1b18d" stroke-width="9"
+          stroke-linecap="round"/>
+
+    <g class="customer-arm">
+      <path d="M770 158 L793 112"
+            fill="none" stroke="#f1b18d"
+            stroke-width="9" stroke-linecap="round"/>
+      <circle cx="793" cy="110" r="6" fill="#f1b18d"/>
+    </g>
+
+    <g class="customer-bag">
+      <path d="M692 177 L713 177 L719 213
+               L680 213 Z"
+            fill="#e4d0aa" stroke="#292521" stroke-width="2"/>
+      <path d="M692 178 Q695 155 704 178"
+            fill="none" stroke="#292521" stroke-width="3"/>
+      <circle cx="699" cy="194" r="5" fill="#fff3df"/>
+    </g>
+
+    <g class="customer-bag">
+      <path d="M788 178 L815 178 L824 216
+               L782 216 Z"
+            fill="#d9c49b" stroke="#292521" stroke-width="2"/>
+      <path d="M790 179 Q800 155 812 179"
+            fill="none" stroke="#292521" stroke-width="3"/>
+      <path d="M790 191 L816 201"
+            stroke="#967c4e" stroke-width="2"/>
+    </g>
+
+  </g>
+
+  <!-- PERCURSO -->
+
+  <path id="percurso" class="route"
+    d="
+    M65 550
+    L65 520
+    L65 310
+    L155 310
+    L215 310
+    L330 310
+    L330 230
+    L400 230
+    L480 230
+    L480 280
+    L480 360
+    L550 360
+    L630 360
+    L710 360
+    L805 360
+    L805 400
+    L805 450
+    L805 500
+    L830 510
+    "/>
+
+  <!-- PARAGENS -->
+
+  <g id="marcadores">
+    <circle class="checkpoint" data-step="5" r="13"/>
+    <circle class="checkpoint" data-step="11" r="13"/>
+    <circle class="checkpoint" data-step="17" r="13"/>
+    <circle class="checkpoint" data-step="23" r="13"/>
+  </g>
+
+  <!-- COLABORADOR -->
+
+  <g id="personagem-position">
+
+    <g id="personagem" class="employee">
+
+      <g class="leg-left">
+        <path d="M-9 -5 L-10 13 L-17 19"
+          fill="none" stroke="#f2bd91"
+          stroke-width="8" stroke-linecap="round"/>
+        <path d="M-17 19 L-7 20"
+          stroke="#333" stroke-width="7"
+          stroke-linecap="round"/>
+      </g>
+
+      <g class="leg-right">
+        <path d="M9 -5 L10 13 L17 19"
+          fill="none" stroke="#f2bd91"
+          stroke-width="8" stroke-linecap="round"/>
+        <path d="M17 19 L26 20"
+          stroke="#333" stroke-width="7"
+          stroke-linecap="round"/>
+      </g>
+
+      <g class="body">
+
+        <path d="M-16 -38 Q0 -46 16 -38
+          L19 -5 Q0 2 -19 -5 Z"
+          fill="#f28c28" stroke="#292521"
+          stroke-width="3"/>
+
+        <path d="M-7 -36 L0 -27 L7 -36"
+          fill="none" stroke="white" stroke-width="2"/>
+
+        <g class="arm-left">
+          <path d="M-13 -33 L-25 -13"
+            fill="none" stroke="#f2bd91"
+            stroke-width="9" stroke-linecap="round"/>
+        </g>
+
+        <g class="arm-right">
+          <path d="M13 -33 L25 -13"
+            fill="none" stroke="#f2bd91"
+            stroke-width="9" stroke-linecap="round"/>
+        </g>
+
+        <!-- CAIXA -->
+
+        <g id="caixaTransportada">
+          <path class="employee-box"
+            d="M-23 -29 L0 -40 L23 -29 L0 -17 Z"/>
+          <path class="employee-box"
+            d="M-23 -29 V-7 L0 5 V-17 Z"/>
+          <path class="employee-box"
+            d="M23 -29 V-7 L0 5 V-17 Z"/>
+          <path class="employee-box-detail"
+            d="M0 -40 V-17 M-23 -29 L0 -17 L23 -29"/>
+        </g>
+
+        <!-- CABEÇA -->
+
+        <circle cx="0" cy="-55" r="19"
+          fill="#f2bd91" stroke="#292521"
+          stroke-width="3"/>
+
+        <path d="M-18 -59 Q-18 -80 0 -78
+          Q19 -80 19 -58
+          Q9 -69 0 -68
+          Q-10 -67 -18 -59 Z"
+          fill="#49352c" stroke="#292521"
+          stroke-width="2"/>
+
+        <circle cx="-7" cy="-56" r="2.5" fill="#292521"/>
+        <circle cx="7" cy="-56" r="2.5" fill="#292521"/>
+
+        <path d="M-6 -48 Q0 -43 6 -48"
+          fill="none" stroke="#292521"
+          stroke-width="2" stroke-linecap="round"/>
+
+      </g>
+    </g>
+  </g>
+
+  <!-- CARRINHA CARTOON -->
+
+  <g id="carrinha" transform="translate(815 485)">
+    <g id="vanAnimacao">
+
+      <path d="M0 10 Q0 0 12 0 H105
+               Q120 0 130 15 L158 55
+               Q165 62 165 75 V92 H0 Z"
+            fill="#e84649" stroke="#292521"
+            stroke-width="4" stroke-linejoin="round"/>
+
+      <path d="M0 10 H105 V92 H0 Z"
+            fill="#e84649" stroke="#292521" stroke-width="3"/>
+
+      <path d="M113 15 H128 Q136 15 142 27
+               L157 55 H113 Z"
+            fill="#d9edf0" stroke="#292521" stroke-width="3"/>
+
+      <path d="M105 10 V92"
+            stroke="#a72e33" stroke-width="4"/>
+
+      <rect x="155" y="69" width="10" height="14"
+            rx="3" fill="#ffe36a"/>
+
+      <path d="M0 86 H165"
+            stroke="#292521" stroke-width="7"
+            stroke-linecap="round"/>
+
+      <text x="52" y="54" font-size="13"
+            font-weight="bold" fill="white"
+            text-anchor="middle">ENTREGAS</text>
+
+      <circle cx="130" cy="38" r="11"
+              fill="#f2bd91" stroke="#292521" stroke-width="2"/>
+
+      <path d="M119 34 Q122 21 135 28 L141 32
+               L133 33 L124 32 Z"
+            fill="#49352c"/>
+
+      <path d="M117 49 Q130 43 143 53
+               L145 65 H114 Z"
+            fill="#f28c28" stroke="#292521" stroke-width="2"/>
+
+      <g class="van-wheel">
+        <circle cx="38" cy="92" r="17"
+                fill="#292521" stroke="#555" stroke-width="3"/>
+        <circle cx="38" cy="92" r="7" fill="#bbb"/>
+      </g>
+
+      <g class="van-wheel">
+        <circle cx="137" cy="92" r="17"
+                fill="#292521" stroke="#555" stroke-width="3"/>
+        <circle cx="137" cy="92" r="7" fill="#bbb"/>
+      </g>
+
+    </g>
+  </g>
+
+</svg>
+</div>
+
+<!-- BOTÃO -->
+
+<div class="controls">
+  <button id="avancar" onclick="avancar()">
+    Avançar um passo
+  </button>
+</div>
+
+<p id="mensagem">
+  Continua o percurso através do botão.
+</p>
+
+<!-- LEGENDA -->
+
+<div class="legend">
+  <span>🧍 Colaborador</span>
+  <span><i class="dot"></i>Paragem obrigatória</span>
+  <span>✓ Etapa concluída</span>
+  <span>🚚 Saída</span>
+</div>
+
+</main>
+</div>
+
+<!-- POPUP DE INTERAÇÃO -->
+
+<div class="modal" id="modalClique">
+  <div class="modal-content">
+    <h2>Paragem obrigatória</h2>
+    <p>Interage com este ponto para consultar as instruções da tarefa.</p>
+    <p id="descricaoClique"></p>
+    <div id="contador">0 / 4</div>
+    <button onclick="contarClique()">Interagir</button>
+  </div>
+</div>
+
+<!-- POPUP DE INFORMAÇÃO -->
+
+<div class="modal" id="modalInfo">
+  <div class="modal-content">
+    <h2 id="tituloEtapa"></h2>
+    <p id="textoEtapa"></p>
+    <button onclick="continuar()">Continuar</button>
+  </div>
+</div>
+
+<!-- POPUP FINAL -->
+
+<div class="modal" id="modalFinal">
+  <div class="modal-content">
+    <h2>Tarefa concluída!</h2>
+    <p>O colaborador terminou o percurso e a encomenda está pronta para sair da loja.</p>
+    <p id="resultadoFinal"></p>
+    <button onclick="regressarMenu()">Voltar ao início</button>
+  </div>
+</div>
+
+<script>
+
+// CONFIGURAÇÃO
+
+const TOTAL_CLIQUES = 48;
+
+const cliquesNecessarios = [4,3,5,4];
+const passosParagem = [5,11,17,23];
+
+const instrucoes = [
+  {
+    titulo:"Etapa 1 - Preparação da transferência",
+    texto:"Localiza os produtos que necessitam de transferência. Confirma a referência e a quantidade antes de preparar a encomenda."
+  },
+  {
+    titulo:"Etapa 2 - Recolha dos produtos",
+    texto:"Dirige-te à zona de armazenamento e recolhe os artigos necessários para a transferência."
+  },
+  {
+    titulo:"Etapa 3 - Preparação da encomenda",
+    texto:"Organiza e acondiciona os produtos para garantir que estão preparados para transporte."
+  },
+  {
+    titulo:"Etapa 4 - Expedição",
+    texto:"Confirma os dados da transferência e prepara a encomenda para sair da loja."
+  }
+];
+
+// ESTADO
+
+let movimentos=0;
+let etapa=0;
+let cliquesPonto=0;
+let totalCliques=0;
+let bloqueado=false;
+let concluido=false;
+
+let pontosSVG=[];
+
+const personagem=document.getElementById("personagem");
+const personagemPosition=document.getElementById("personagem-position");
+const percurso=document.getElementById("percurso");
+
+// PREPARAR PERCURSO
+
+function prepararMapa() {
+
+  const comprimento=percurso.getTotalLength();
+  pontosSVG=[];
+
+  for(let i=0;i<=28;i++) {
+    const p=percurso.getPointAtLength(comprimento*i/28);
+    pontosSVG.push(p);
+  }
+
+  document.querySelectorAll(".checkpoint").forEach((el,i)=>{
+    const p=pontosSVG[passosParagem[i]];
+    el.setAttribute("cx",p.x);
+    el.setAttribute("cy",p.y);
+  });
+
+  posicionarPersonagem();
+}
+
+// POSICIONAR COLABORADOR
+
+function posicionarPersonagem() {
+  const p=pontosSVG[movimentos];
+
+  personagemPosition.setAttribute(
+    "transform",`translate(${p.x},${p.y})`
+  );
+}
+
+// ANIMAÇÃO DE CAMINHADA
+
+function animarCaminhada() {
+
+  personagem.classList.remove("walking");
+  void personagem.getBoundingClientRect();
+  personagem.classList.add("walking");
+
+  setTimeout(()=>{
+    personagem.classList.remove("walking");
+  },250);
+}
+
+// ATUALIZAR CONTADOR
+
+function atualizarContador() {
+
+  document.getElementById("total").textContent=
+    `Cliques: ${totalCliques} / ${TOTAL_CLIQUES}`;
+
+  document.getElementById("etapa").textContent=
+    etapa<4 ? `Etapa: ${etapa+1} / 4` : "Etapa: Final";
+
+  document.getElementById("estado").textContent=
+    bloqueado ? "Estado: Parado" :
+    concluido ? "Estado: Concluído" : "Estado: Em movimento";
+}
+
+// INICIAR
+
+function iniciar() {
+
+  movimentos=0;
+  etapa=0;
+  cliquesPonto=0;
+  totalCliques=0;
+  bloqueado=false;
+  concluido=false;
+
+  document.getElementById("inicio").style.display="none";
+  document.getElementById("app").style.display="flex";
+
+  document.getElementById("avancar").disabled=false;
+
+  document.getElementById("carrinha").style.display="none";
+  document.getElementById("vanAnimacao").classList.remove("van-motion");
+
+  document.querySelectorAll(".checkpoint").forEach(el=>{
+    el.classList.remove("done");
+  });
+
+  personagem.classList.remove("walking");
+
+  document.getElementById("mensagem").textContent=
+    "Continua o percurso através do botão.";
+
+  prepararMapa();
+  atualizarContador();
+}
+
+// MOVIMENTAÇÃO
+
+function avancar() {
+
+  if(bloqueado || concluido) return;
+  if(totalCliques>=TOTAL_CLIQUES) return;
+
+  movimentos++;
+  totalCliques++;
+
+  posicionarPersonagem();
+  animarCaminhada();
+
+  const ponto=passosParagem.indexOf(movimentos);
+
+  if(ponto!==-1) {
+
+    bloqueado=true;
+    cliquesPonto=0;
+
+    document.getElementById("avancar").disabled=true;
+
+    document.getElementById("descricaoClique").textContent=
+      `Esta paragem exige ${cliquesNecessarios[etapa]} cliques.`;
+
+    document.getElementById("contador").textContent=
+      `0 / ${cliquesNecessarios[etapa]}`;
+
+    document.getElementById("modalClique").style.display="flex";
+
+    document.getElementById("mensagem").textContent=
+      "Paragem obrigatória! Completa a interação.";
+  }
+
+  if(movimentos===28) {
+    chegarAoExit();
+  }
+
+  atualizarContador();
+}
+
+// INTERAÇÕES OBRIGATÓRIAS
+
+function contarClique() {
+
+  if(!bloqueado || cliquesPonto>=cliquesNecessarios[etapa]) return;
+
+  cliquesPonto++;
+  totalCliques++;
+
+  const necessario=cliquesNecessarios[etapa];
+
+  document.getElementById("contador").textContent=
+    `${cliquesPonto} / ${necessario}`;
+
+  atualizarContador();
+
+  if(cliquesPonto>=necessario) {
+
+    document.getElementById("modalClique").style.display="none";
+
+    document.getElementById("tituloEtapa").textContent=
+      instrucoes[etapa].titulo;
+
+    document.getElementById("textoEtapa").textContent=
+      instrucoes[etapa].texto;
+
+    document.getElementById("modalInfo").style.display="flex";
+  }
+}
+
+// CONTINUAR
+
+function continuar() {
+
+  if(!bloqueado || etapa>=4) return;
+
+  totalCliques++;
+  etapa++;
+  bloqueado=false;
+
+  document.getElementById("modalInfo").style.display="none";
+  document.getElementById("avancar").disabled=false;
+
+  document.querySelectorAll(".checkpoint")[etapa-1]
+    .classList.add("done");
+
+  document.getElementById("mensagem").textContent=
+    "Continua o percurso através do botão.";
+
+  atualizarContador();
+}
+
+// EXIT E CARRINHA
+
+function chegarAoExit() {
+
+  concluido=true;
+
+  document.getElementById("avancar").disabled=true;
+  personagem.classList.remove("walking");
+
+  document.getElementById("mensagem").textContent=
+    "O colaborador chegou ao EXIT. A carrinha está a sair!";
+
+  const carrinha=document.getElementById("carrinha");
+  const vanAnimacao=document.getElementById("vanAnimacao");
+
+  carrinha.style.display="block";
+
+  atualizarContador();
+
+  requestAnimationFrame(()=>{
+    vanAnimacao.classList.add("van-motion");
+  });
+
+  setTimeout(()=>{
+
+    carrinha.style.display="none";
+
+    document.getElementById("resultadoFinal").textContent=
+      `Total de interações: ${totalCliques} / ${TOTAL_CLIQUES}`;
+
+    document.getElementById("modalFinal").style.display="flex";
+
+  },2700);
+}
+
+// REGRESSAR AO MENU
+
+function regressarMenu() {
+
+  document.getElementById("modalFinal").style.display="none";
+  document.getElementById("app").style.display="none";
+  document.getElementById("inicio").style.display="flex";
+
+  document.getElementById("carrinha").style.display="none";
+  document.getElementById("vanAnimacao").classList.remove("van-motion");
+}
+
+// PREPARAR MAPA
+
+prepararMapa();
+
+</script>
+
+</body>
+</html>
